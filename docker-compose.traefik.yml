@@ -1,0 +1,33 @@
+services:
+  traefik:
+    image: traefik:v2.10
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--log.level=DEBUG"
+      - "--accesslog=true"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  heic-converter:
+    image: registry.cn-shanghai.aliyuncs.com/noobdriver/web_tools:heic-converter-latest
+    ports:
+      - "5173:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.heic-converter.loadbalancer.server.port=80"
+      - "traefik.http.routers.heic-converter.rule=Host(`tools.noobdriver.com`)"
+      - "traefik.http.routers.heic-converter.entrypoints=web"
+      # For HTTPS, uncomment the following lines:
+      # - "traefik.http.routers.heic-converter-secure.rule=Host(`tools.noobdriver.com`)"
+      # - "traefik.http.routers.heic-converter-secure.entrypoints=websecure"
+      # - "traefik.http.routers.heic-converter-secure.tls=true"
+    environment:
+      - NODE_ENV=production

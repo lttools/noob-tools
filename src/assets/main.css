@@ -1,0 +1,35 @@
+/* 全局样式修复 */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+.el-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.el-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+/* 确保所有工具页面内容居中 */
+.main-container {
+  max-width: 1400px;
+  width: 100%;
+  padding: 0 20px;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  .main-container {
+    padding: 0 10px;
+  }
+}

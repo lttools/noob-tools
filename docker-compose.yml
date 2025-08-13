@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # 开发环境
+  heic-converter-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    container_name: heic-converter-dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run dev
+
+  # 生产环境（使用本地构建）
+  heic-converter:
+    build: .
+    ports:
+      - "5173:80"
+    container_name: heic-converter
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+
+  # 生产环境（使用阿里云镜像）
+  heic-converter-aliyun:
+    image: registry.cn-shanghai.aliyuncs.com/noobdriver/web_tools:heic-converter-latest
+    ports:
+      - "5174:80"
+    container_name: heic-converter-aliyun
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+
+  # Swarm部署服务
+  heic-converter-swarm:
+    image: registry.cn-shanghai.aliyuncs.com/noobdriver/web_tools:heic-converter-latest
+    ports:
+      - "5173:80"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      update_config:
+        parallelism: 1
+        delay: 10s
+      rollback_config:
+        parallelism: 1
+        delay: 10s
+    environment:
+      - NODE_ENV=production
